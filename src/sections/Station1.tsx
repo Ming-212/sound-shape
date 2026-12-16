@@ -130,6 +130,10 @@ export default function Station1() {
       setMeasured(null);
       return;
     }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setMicError('当前是 http 访问，浏览器禁止调用麦克风：请改用 https 打开（本机可用 localhost）');
+      return;
+    }
     try {
       await audio.startMic();
       setMicOn(true);

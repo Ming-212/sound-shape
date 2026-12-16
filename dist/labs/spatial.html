@@ -614,8 +614,8 @@ canvas{display:block;}
 
   <script type="module">
 
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-    import { FilesetResolver, HandLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    import * as THREE from './vendor/three/three.module.js';
+    import { FilesetResolver, HandLandmarker } from './vendor/mediapipe/vision_bundle.mjs';
 
     // =========================================================================
     // 1. ACOUSTIC NOTES & PHYSICAL SIMULATION STATE
@@ -1543,22 +1543,49 @@ canvas{display:block;}
       }
 
       if (state.isModelLoading) return;
+
+      // 浏览器只允许在 https / localhost 下调用摄像头，http 明文页面没有 navigator.mediaDevices
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('当前是 http 访问，浏览器禁止调用摄像头：请改用 https 打开（本机可用 localhost）', 4200);
+        return;
+      }
+
       try {
         state.isModelLoading = true;
         label.textContent = '加载模型...';
         audioEngine.unlock();
         if (!handLandmarker) {
-          const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-          handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: {
-              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-              delegate: 'GPU'
-            },
-            runningMode: 'VIDEO',
-            numHands: 2
-          });
+          try {
+            const mpBase = new URL('./vendor/mediapipe/', location.href).href;
+            const vision = await FilesetResolver.forVisionTasks(mpBase + 'wasm');
+            handLandmarker = await HandLandmarker.createFromOptions(vision, {
+              baseOptions: {
+                modelAssetPath: mpBase + 'hand_landmarker.task',
+                delegate: 'GPU'
+              },
+              runningMode: 'VIDEO',
+              numHands: 2
+            });
+          } catch (e) {
+            state.isModelLoading = false;
+            label.textContent = '开启手势演奏';
+            showToast('手势模型加载失败，请刷新重试；也可先用鼠标在 3D 乐器上滑动演奏', 3600);
+            return;
+          }
         }
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+        } catch (e) {
+          state.isModelLoading = false;
+          label.textContent = '开启手势演奏';
+          const msg = e && e.name === 'NotAllowedError'
+            ? '摄像头权限被拒绝：点地址栏左侧的摄像头图标改为允许后再试'
+            : (e && e.name === 'NotFoundError'
+              ? '没有检测到摄像头设备；可用鼠标在 3D 乐器上滑动演奏'
+              : '无法获取摄像头（' + (e && e.name ? e.name : '未知错误') + '），可用鼠标在 3D 乐器上滑动演奏');
+          showToast(msg, 3600);
+          return;
+        }
         videoEl.srcObject = camStream;
         await videoEl.play();
 
