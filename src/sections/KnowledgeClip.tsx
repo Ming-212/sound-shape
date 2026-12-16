@@ -4,7 +4,7 @@ import { Reveal, SectionHead, Tape } from '../components/decor';
 /**
  * 第一站延伸页 · 知识加油站
  * ---------------------------------------------------------------
- * 这里放一段 60 秒的波形讲解片（AI 镜头 + 第一站真实录屏混剪），
+ * 这里放一段 2 分 50 秒的波形讲解片（AI 动画 + 第一站内容串讲，含正弦波/方波对比），
  * 讲的就是第一站底部那三个观察任务。
  *
  * 接入方式：把成片放到 public/videos/s1-waveform.mp4 即可，
@@ -17,7 +17,7 @@ const CLIP = {
   src: '', // ← 一般留空；只有要用外链/其它路径时才填
   poster: '', // ← 可选：首帧图，如 `${import.meta.env.BASE_URL}videos/s1-waveform.jpg`
   path: 'public/videos/s1-waveform.mp4',
-  duration: '01:00',
+  duration: '02:50',
 };
 
 const QUESTIONS: [string, string, string][] = [
@@ -78,7 +78,7 @@ export default function KnowledgeClip() {
                   <p className="f-mono text-[11px] leading-loose tracking-wider text-[#b0c6b3]/60 md:text-xs">
                     {CLIP.path}
                     <br />
-                    60 s · 8 格 · 190 字口播
+                    2 分 50 秒 · AI 动画讲解
                   </p>
                 </div>
               )}

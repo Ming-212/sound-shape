@@ -3,7 +3,7 @@
 # 用法：改好下面的 SERVER_IP 后，在 Git Bash 里执行  bash deploy/deploy.sh "这次改了什么"
 set -euo pipefail
 
-SERVER_IP="1.2.3.4"     # 改成你的服务器公网 IP
+SERVER_IP="8.138.161.16"     # 阿里云轻量应用服务器公网 IP
 SSH_USER="root"         # 登录用户名，一般是 root
 SSH_PORT="22"
 SSH_KEY="$HOME/.ssh/id_rsa"   # 用密钥登录就填路径；密码登录留空 ""
